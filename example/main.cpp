@@ -4,7 +4,8 @@
 #include <iostream>
 
 using namespace std;
+using namespace FishLogger;
 
 int main(int argc, char* argv[]) {
-    
+    Logger log("test.log");
 }

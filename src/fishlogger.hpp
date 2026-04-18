@@ -67,7 +67,7 @@ namespace FishLogger {
         }
     public:
         /* Constructor. */
-        Logger(string& filename) {
+        Logger(string&& filename) {
             /* Open the file and start up the log writer. */
             file.open(filename);
             writer = thread(&Logger::write, this);
@@ -85,8 +85,16 @@ namespace FishLogger {
             file.close();
         }
 
-        void log(string& msg) {
+        template<class... Args>
+        void log(string&& msg, Args&&... args) {
             /* !!The main log function logic. */
+            
+            
+            // Pass parameters directly to fmt::format()
+            string msg = fmt::format(
+                move(msg), forward<Args>(args)...
+            );
+
             q.push(msg); // Enqueue
         }
         
