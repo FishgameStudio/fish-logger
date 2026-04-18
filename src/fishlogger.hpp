@@ -63,7 +63,16 @@ namespace FishLogger {
                 string msg;
                 if (q.pop(msg)) {
                     if (output_to_console) cout << msg << endl;
-                    file << msg << endl;
+
+                    /* Filter out ANSI color escape char. */
+                    string clean_msg;
+                    bool skip_ansi = false;
+                    for (char c : msg) {
+                        if (c == '\x1b') skip_ansi = true;  // Start ANSI escaping.
+                        if (skip_ansi && (c == 'm')) { skip_ansi = false; continue; } // End.
+                        if (!skip_ansi) clean_msg += c;
+                    }
+                    file << clean_msg << endl;
                     file.flush(); // Write it down immediately.
                 } else {
                     /* Wait when no message. */
