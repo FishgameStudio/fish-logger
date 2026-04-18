@@ -1,4 +1,5 @@
 /* The example usage of FishLogger header. */
+// Happy Coding! 😜
 
 #include "fishlogger.hpp"
 #include <iostream>
