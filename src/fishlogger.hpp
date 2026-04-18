@@ -10,6 +10,7 @@
 #include <mutex>
 #include <chrono>
 #include <atomic>
+#include <filesystem>
 #define FMT_HEADER_ONLY
 #include "fmt/core.h"
 #include "fmt/format.h"
@@ -52,6 +53,7 @@ namespace FishLogger {
         MsgQueue q;
         ofstream file;
         thread writer; // The backend log writer.
+        string target_filename;
         atomic<bool> stopFlag{false};
 
         void write() {
@@ -76,7 +78,7 @@ namespace FishLogger {
                     file.flush(); // Write it down immediately.
                 } else {
                     /* Wait when no message. */
-                    this_thread::sleep_for(chrono::milliseconds(10));
+                    this_thread::sleep_for(milliseconds(10));
                 }
             }
         }
@@ -87,6 +89,64 @@ namespace FishLogger {
             char buf[100];
             strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", localtime(&now_time));
             return buf;
+        }
+        string getCurrentTimeCompactly() {
+            auto now = system_clock::now();
+            time_t now_time = system_clock::to_time_t(now);
+            char buf[32];
+            // remove '-'
+            strftime(buf, sizeof(buf), "%Y%m%d%H%M%S", localtime(&now_time));
+            return buf;
+        }
+
+        size_t getFileSize() {
+            /* Byte count of the target file. */
+            try {
+                size_t size = filesystem::file_size(target_filename);
+                return size; // NOTE: Byte! Not KiloByte! Not MegaByte!
+            } catch (...) {
+                return 0;
+            }
+        }
+        bool fileExists(string& file) {
+            return filesystem::exists(file) && filesystem::is_regular_file(file);
+        }
+
+        string generate_new_filename() {
+            if (getFileSize() >= (max_file_size_mb * 1024 * 1024)) {
+                /* Set target_filename to another file. */
+                
+                string file_ext, file_stem;
+                // Get extension(HAS DOT!) and stem.
+                file_ext = filesystem::path(target_filename).extension().string();
+                file_stem = filesystem::path(target_filename).stem().string();
+                string new_name = 
+                    file_stem + "_" + getCurrentTimeCompactly()
+                    + file_ext; // Generate file name using current time.
+                if (fileExists(new_name)) {
+                    /**
+                     * It should not write text to an existed file. 
+                     * Keep trying until find a nonexist file.
+                     */
+                    int count=0;
+                    string tmp;
+                    do {
+                        tmp = format("{}_{}", new_name, ++count);
+                    } while (fileExists(tmp));
+                    new_name = static_cast<string>(tmp);
+                }
+
+                file.close();
+                file.open(new_name, ios::out | ios::app);
+                if (file.is_open()) {
+                    target_filename = static_cast<string>(new_name);
+                } else {
+                    cerr << "File open fail: " << new_name << endl;
+                    return "";
+                }
+                return new_name;
+            }
+            return "";
         }
         
         /* Log colors */
@@ -104,7 +164,8 @@ namespace FishLogger {
         /* Constructor. */
         Logger(string&& filename) {
             /* Open the file and start up the log writer. */
-            file.open(filename);
+            target_filename = static_cast<string>(filename);
+            file.open(filename, ios::out | ios::app);
             if (!file.is_open()) {
                 cerr << "File open failed!" << endl;
                 exit(0);
@@ -126,6 +187,12 @@ namespace FishLogger {
         
         inline static LogType minimum_log_type = LogType::_DEBUG_;
         inline static bool output_to_console = false;
+        /*
+         * If the size (Megabytes) of the current file is greater than this contant,
+         * then switch to another file.
+         * The larger the file, the slower it opens.
+         */ 
+        inline static size_t max_file_size_mb = 20; 
 
         /* !!The main log function logic. */
         template<class... Args>
@@ -165,6 +232,7 @@ namespace FishLogger {
             }
             
             q.push(log); // Enqueue
+            generate_new_filename();
         }
 
         template<class... Args>
@@ -190,6 +258,7 @@ namespace FishLogger {
             }
             
             q.push(log); // Enqueue
+            generate_new_filename();
         }
 
         template<class... Args>
@@ -215,6 +284,7 @@ namespace FishLogger {
             }
             
             q.push(log); // Enqueue
+            generate_new_filename();
         }
 
         template<class... Args>
@@ -239,6 +309,7 @@ namespace FishLogger {
             }
             
             q.push(log); // Enqueue
+            generate_new_filename();
         }
 
         template<class... Args>
@@ -262,6 +333,7 @@ namespace FishLogger {
             }
             
             q.push(log); // Enqueue
+            generate_new_filename();
         }
 
         
