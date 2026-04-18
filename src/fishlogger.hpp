@@ -8,13 +8,16 @@
 #include <thread>
 #include <mutex>
 #include <chrono>
+#include <atomic>
+#define FMT_HEADER_ONLY
 #include "fmt/core.h"
+#include "fmt/format.h"
 
 
 namespace FishLogger {
     using namespace std;
     using namespace chrono;
-
+    using namespace fmt;
 
     class Logger {
     private:
@@ -48,9 +51,8 @@ namespace FishLogger {
         MsgQueue q;
         ofstream file;
         thread writer; // The backend log writer.
-        bool stopFlag=false;
+        atomic<bool> stopFlag{false};
 
-        
         void write() {
             /*
              * The loop of writing log to the target file. 
@@ -59,6 +61,7 @@ namespace FishLogger {
             while (!stopFlag || !q.empty()) {
                 string msg;
                 if (q.pop(msg)) {
+                    if (output_to_console) cout << msg << endl;
                     file << msg << endl;
                     file.flush(); // Write it down immediately.
                 } else {
@@ -86,7 +89,7 @@ namespace FishLogger {
         #define ANSI_YELLOW       "\033[33m"
         #define ANSI_PURPLE       "\033[35m"
         #define ANSI_BOLD_RED     "\033[1;31m"
-        #define ANSI_BRIGHT_WHITE  "\033[1;37m"
+        #define ANSI_BRIGHT_WHITE "\033[1;37m"
 
     public:
         /* Constructor. */
@@ -109,101 +112,133 @@ namespace FishLogger {
         }
         
         inline static LogType minimum_log_type = LogType::_DEBUG_;
+        inline static bool output_to_console = false;
 
         /* !!The main log function logic. */
         template<class... Args>
-        void info(string&& msg, Args&&... args) {
+        void info(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_INFO_) return;
             
             string time = getCurrentTime();
 
             // Pass parameters directly to fmt::format()
+            string content = format(fmt::runtime(msg), std::forward<Args>(args)...);
             string log = format(
                 "[{}] [info] [{}:{}, tid: {}] : {}", 
-                time, __FILE__, __LINE__, this_thread::get_id(), 
-                fmt::format(
-                    std::move(msg), std::forward<Args>(args)...
-                )
+                time, file, line, this_thread::get_id(), 
+                content
             ); 
             
             q.push(log); // Enqueue
         }
         template<class... Args>
-        void verbose(string&& msg, Args&&... args) {
+        void verbose(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_VERBOSE_) return;
-            
             string time = getCurrentTime();
-
-            // Pass parameters directly to fmt::format()
-            string log = format(
-                "[{}] [verbose] [{}:{}, tid: {}] : {}", 
-                time, ANSI_PURPLE, ANSI_DEFAULT, 
-                __FILE__, __LINE__, this_thread::get_id(), 
-                fmt::format(
-                    std::move(msg), std::forward<Args>(args)...
-                )
-            ); 
+            string log;
+            if (output_to_console) {
+                log = format(
+                    "[{}] {}[verbose]{} [{}:{}, tid: {}] : {}", 
+                    time, ANSI_PURPLE, ANSI_DEFAULT, 
+                    file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                ); 
+            } else {
+                log = format(
+                    "[{}] [verbose] [{}:{}, tid: {}] : {}", 
+                    time, file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                );
+            }
             
             q.push(log); // Enqueue
         }
         template<class... Args>
-        void debug(string&& msg, Args&&... args) {
+        void debug(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_DEBUG_) return;
             
             string time = getCurrentTime();
-            string log = format(
-                "[{}] {}[deubg]{} [{}:{}, tid: {}] : {}", 
-                time, ANSI_BRIGHT_WHITE, ANSI_DEFAULT, 
-                __FILE__, __LINE__, this_thread::get_id(), 
-                fmt::format(
-                    std::move(msg), std::forward<Args>(args)...
-                )
-            ); 
+            string log;
+            if (output_to_console) {
+                log = format(
+                    "[{}] {}[debug]{} [{}:{}, tid: {}] : {}", 
+                    time, ANSI_BRIGHT_WHITE, ANSI_DEFAULT, 
+                    file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                ); 
+            } else {
+                log = format(
+                    "[{}] [debug] [{}:{}, tid: {}] : {}", 
+                    time, file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                );
+            }
             
             q.push(log); // Enqueue
         }
         template<class... Args>
-        void warning(string&& msg, Args&&... args) {
+        void warning(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_WARNING_) return;
             
             string time = getCurrentTime();
-            string log = format(
-                "[{}] {}[warning]{} [{}:{}, tid: {}] : {}", 
-                time, ANSI_YELLOW, ANSI_DEFAULT, 
-                __FILE__, __LINE__, this_thread::get_id(), 
-                fmt::format(
-                    std::move(msg), std::forward<Args>(args)...
-                )
-            ); 
+            string log;
+            if (output_to_console) {
+                log = format(
+                    "[{}] {}[warning]{} [{}:{}, tid: {}] : {}", 
+                    time, ANSI_YELLOW, ANSI_DEFAULT, 
+                    file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                ); 
+            } else {
+                log = format(
+                    "[{}] [warning] [{}:{}, tid: {}] : {}", 
+                    time, file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                );
+            }
             
             q.push(log); // Enqueue
         }
         template<class... Args>
-        void error(string&& msg, Args&&... args) {
+        void error(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_ERROR_) return;
             string time = getCurrentTime();
-            string log = format(
-                "[{}] {}[error]{} [{}:{}, tid: {}] : {}", 
-                time, ANSI_RED, ANSI_DEFAULT, 
-                __FILE__, __LINE__, this_thread::get_id(), 
-                fmt::format(
-                    std::move(msg), std::forward<Args>(args)...
-                )
-            ); 
+            string log;
+            if (output_to_console) {
+                log = format(
+                    "[{}] {}[error]{} [{}:{}, tid: {}] : {}", 
+                    time, ANSI_RED, ANSI_DEFAULT, 
+                    file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                ); 
+            } else {
+                log = format(
+                    "[{}] [error] [{}:{}, tid: {}] : {}", 
+                    time, file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                );
+            }
             
             q.push(log); // Enqueue
         }
         template<class... Args>
-        void fatal(string&& msg, Args&&... args) {
+        void fatal(const char* file, int line, string&& msg, Args&&... args) {
             string time = getCurrentTime();
-            string log = format(
-                "[{}] {}[fatal error]{} [{}:{}, tid: {}] : {}", 
-                time, ANSI_BOLD_RED, ANSI_DEFAULT, 
-                __FILE__, __LINE__, this_thread::get_id(), 
-                fmt::format(
-                    std::move(msg), std::forward<Args>(args)...
-                )
-            ); 
+            string log;
+            if (output_to_console) {
+                log = format(
+                    "[{}] {}[fatal error]{} [{}:{}, tid: {}] : {}", 
+                    time, ANSI_BOLD_RED, ANSI_DEFAULT, 
+                    file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                ); 
+            } else {
+                log = format(
+                    "[{}] [fatal error] [{}:{}, tid: {}] : {}", 
+                    time, file, line, this_thread::get_id(), 
+                    format(std::move(msg), std::forward<Args>(args)...)
+                );
+            }
             
             q.push(log); // Enqueue
         }
@@ -212,3 +247,14 @@ namespace FishLogger {
     }; // class Logger
 
 } // namespace FishLogger
+
+#define LOG_INFO(...)     FishLogger::g_logger->info(__FILE__, __LINE__, __VA_ARGS__)
+#define LOG_VERBOSE(...)  FishLogger::g_logger->verbose(__FILE__, __LINE__, __VA_ARGS__)
+#define LOG_DEBUG(...)    FishLogger::g_logger->debug(__FILE__, __LINE__, __VA_ARGS__)
+#define LOG_WARNING(...)  FishLogger::g_logger->warning(__FILE__, __LINE__, __VA_ARGS__)
+#define LOG_ERROR(...)    FishLogger::g_logger->error(__FILE__, __LINE__, __VA_ARGS__)
+#define LOG_FATAL(...)    FishLogger::g_logger->fatal(__FILE__, __LINE__, __VA_ARGS__)
+
+namespace FishLogger {
+    inline Logger* g_logger = nullptr;
+}

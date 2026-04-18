@@ -7,13 +7,7 @@ using namespace std;
 using namespace FishLogger;
 
 int main(int argc, char* argv[]) {
-    Logger log("test.log");
-    log.info("info test");
-    log.debug("debug test");
-    log.verbose("verbose test");
-    log.warning("warning test");
-    log.error("error test");
-    log.fatal("fatal test");
+    LOG_INFO("a");
     
     return 0;
 }
