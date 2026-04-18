@@ -6,6 +6,7 @@
 #include <queue>
 #include <fstream>
 #include <thread>
+#include <memory>
 #include <mutex>
 #include <chrono>
 #include <atomic>
@@ -79,10 +80,6 @@ namespace FishLogger {
             return buf;
         }
         
-        enum class LogType {
-            _VERBOSE_=0, _DEBUG_=1, _INFO_=2, _WARNING_=3, _ERROR_=4, _FATAL_=5
-        };
-
         /* Log colors */
         #define ANSI_DEFAULT      "\033[0m"
         #define ANSI_RED          "\033[31m"
@@ -92,10 +89,17 @@ namespace FishLogger {
         #define ANSI_BRIGHT_WHITE "\033[1;37m"
 
     public:
+        enum class LogType {
+            _VERBOSE_=0, _DEBUG_=1, _INFO_=2, _WARNING_=3, _ERROR_=4, _FATAL_=5
+        };
         /* Constructor. */
         Logger(string&& filename) {
             /* Open the file and start up the log writer. */
             file.open(filename);
+            if (!file.is_open()) {
+                cerr << "File open failed!" << endl;
+                exit(0);
+            }
             writer = thread(&Logger::write, this);
         }
 
@@ -264,5 +268,5 @@ namespace FishLogger {
 #define LOG_FATAL(...)    FishLogger::g_logger->fatal(__FILE__, __LINE__, __VA_ARGS__)
 
 namespace FishLogger {
-    inline Logger* g_logger = nullptr;
+    inline unique_ptr<Logger> g_logger = nullptr;
 }

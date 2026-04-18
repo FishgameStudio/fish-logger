@@ -7,12 +7,24 @@ using namespace std;
 using namespace FishLogger;
 
 int main(int argc, char* argv[]) {
+    // Create logger object.
+    g_logger = make_unique<Logger>("a.log");;
+    // Option: output log to the console.
+    Logger::output_to_console = true;
+    // Option: Filter logs below verbose.
+    Logger::minimum_log_type = Logger::LogType::_VERBOSE_;
+
+    // tests
     LOG_INFO("info test");
+    LOG_VERBOSE("verbose test");
     LOG_ERROR("error test");
     LOG_WARNING("warning test");
-    LOG_VERBOSE("verbose test");
     LOG_DEBUG("debug test");
     LOG_FATAL("fatal test");
+    // also support format syntax
+    LOG_INFO("hello, {}", "world!");
+    LOG_VERBOSE("February has {} days", 28);
+    LOG_ERROR("{} is wonderful!", "FishLogger");
     
     return 0;
 }
