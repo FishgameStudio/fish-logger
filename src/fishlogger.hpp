@@ -148,6 +148,13 @@ namespace FishLogger {
             }
             return "";
         }
+        bool contains_any(string& msg) {
+            auto keywords = filter_keywords;
+            for (auto s : keywords) {
+                if (msg.find(s)) return true;
+            }
+            return false;
+        }
         
         /* Log colors */
         #define ANSI_DEFAULT      "\033[0m"
@@ -193,6 +200,7 @@ namespace FishLogger {
          * The larger the file, the slower it opens.
          */ 
         inline static size_t max_file_size_mb = 20; 
+        inline static vector<string> filter_keywords{}; // Filter the logs by keywords.
 
         /* !!The main log function logic. */
         template<class... Args>
@@ -206,6 +214,7 @@ namespace FishLogger {
                 time, file, line, this_thread::get_id(), 
                 content
             ); 
+            if (contains_any(log)) return; // Filter log by keywords.
             
             q.push(log); // Enqueue
         }
@@ -213,6 +222,7 @@ namespace FishLogger {
         template<class... Args>
         void verbose(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_VERBOSE_) return;
+
             string time = getCurrentTime();
             string log;
             string content = format(runtime(msg), std::forward<Args>(args)...);
@@ -230,6 +240,7 @@ namespace FishLogger {
                     content
                 );
             }
+            if (contains_any(log)) return;
             
             q.push(log); // Enqueue
             generate_new_filename();
@@ -238,7 +249,7 @@ namespace FishLogger {
         template<class... Args>
         void debug(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_DEBUG_) return;
-            
+
             string time = getCurrentTime();
             string log;
             string content = format(runtime(msg), std::forward<Args>(args)...);
@@ -256,6 +267,7 @@ namespace FishLogger {
                     content
                 );
             }
+            if (contains_any(log)) return;
             
             q.push(log); // Enqueue
             generate_new_filename();
@@ -264,7 +276,7 @@ namespace FishLogger {
         template<class... Args>
         void warning(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_WARNING_) return;
-            
+
             string time = getCurrentTime();
             string log;
             string content = format(runtime(msg), std::forward<Args>(args)...);
@@ -282,7 +294,8 @@ namespace FishLogger {
                     content
                 );
             }
-            
+            if (contains_any(log)) return;
+
             q.push(log); // Enqueue
             generate_new_filename();
         }
@@ -290,6 +303,7 @@ namespace FishLogger {
         template<class... Args>
         void error(const char* file, int line, string&& msg, Args&&... args) {
             if (minimum_log_type > LogType::_ERROR_) return;
+
             string time = getCurrentTime();
             string log;
             string content = format(runtime(msg), std::forward<Args>(args)...);
@@ -307,6 +321,7 @@ namespace FishLogger {
                     content
                 );
             }
+            if (contains_any(log)) return;
             
             q.push(log); // Enqueue
             generate_new_filename();
@@ -315,6 +330,7 @@ namespace FishLogger {
         template<class... Args>
         void fatal(const char* file, int line, string&& msg, Args&&... args) {
             string time = getCurrentTime();
+
             string log;
             string content = format(runtime(msg), std::forward<Args>(args)...);
             if (output_to_console) {
@@ -331,7 +347,8 @@ namespace FishLogger {
                     content
                 );
             }
-            
+            if (contains_any(log)) return; // I think it need not to filter...
+
             q.push(log); // Enqueue
             generate_new_filename();
         }

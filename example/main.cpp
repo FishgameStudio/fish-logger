@@ -14,8 +14,12 @@ int main(int argc, char* argv[]) {
     Logger::output_to_console = true;
     // Option: Filter logs below verbose.
     Logger::minimum_log_type = Logger::LogType::_VERBOSE_;
-    // Option: The maximum size of a single log file. 
+    // Option: The maximum size of the file. 
     // If the threshold is exceeded, create a new file.
+    Logger::max_file_size_mb = 10; // 10 mb
+    // Option: Log keyword filtering switch.
+    // If the log content contains keywords, it will be ignored.
+    Logger::filter_keywords = {"apple", "banana", "orange"};
 
     // tests
     LOG_INFO("info test");
