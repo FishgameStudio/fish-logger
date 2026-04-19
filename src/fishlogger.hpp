@@ -81,8 +81,12 @@ namespace FishLogger {
                         if (skip_ansi && (c == 'm')) { skip_ansi = false; continue; } // End.
                         if (!skip_ansi) clean_msg += c;
                     }
-                    file << clean_msg << endl;
-                    file.flush(); // Write it down immediately.
+                    if (file.is_open()) {
+                        file << clean_msg << endl;
+                        file.flush(); // Write it down immediately.
+                    } else {
+                        cerr << "File open fail: " << target_filename << endl;
+                    }
                 } else {
                     /* Wait when no message. */
                     this_thread::sleep_for(milliseconds(10));
@@ -115,7 +119,7 @@ namespace FishLogger {
                 return 0;
             }
         }
-        bool fileExists(string& file) {
+        bool fileExists(const string& file) {
             return filesystem::exists(file) && filesystem::is_regular_file(file);
         }
 
@@ -156,9 +160,9 @@ namespace FishLogger {
             return "";
         }
         bool contains_any(string& msg) {
-            auto keywords = filter_keywords;
-            for (auto s : keywords) {
-                if (msg.find(s)) return true;
+            for (const auto& s : filter_keywords) {
+                if (msg.find(s) != string::npos)
+                    return true;
             }
             return false;
         }
@@ -224,6 +228,7 @@ namespace FishLogger {
             if (contains_any(log)) return; // Filter log by keywords.
             
             q.push(log); // Enqueue
+            generate_new_filename();
         }
 
         template<class... Args>
@@ -240,19 +245,6 @@ namespace FishLogger {
                     file, line, this_thread::get_id(), 
                     content
                 ); 
-
-
-
-
-
-
-
-
-
-
-
-
-
             } else {
                 log = format(
                     "[{}] [verbose] [{}:{}, tid: {}] : {}", 
