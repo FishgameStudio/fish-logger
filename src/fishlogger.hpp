@@ -1,4 +1,10 @@
-/* The main header of FishLogger project. */
+/*
+ * The main header of FishLogger project.
+ * Version: v0.2
+ * License: Apache License 2.0
+ * Copyright by:
+ *     Fishgame Studio 2026
+ */
 
 #pragma once
 
@@ -66,6 +72,7 @@ namespace FishLogger {
                 if (q.pop(msg)) {
                     if (output_to_console) cout << msg << endl;
 
+                    
                     /* Filter out ANSI color escape char. */
                     string clean_msg;
                     bool skip_ansi = false;
@@ -137,7 +144,7 @@ namespace FishLogger {
                 }
 
                 file.close();
-                file.open(new_name, ios::out | ios::app);
+                file.open(new_name, ios::app);
                 if (file.is_open()) {
                     target_filename = static_cast<string>(new_name);
                 } else {
@@ -172,7 +179,7 @@ namespace FishLogger {
         Logger(string&& filename) {
             /* Open the file and start up the log writer. */
             target_filename = static_cast<string>(filename);
-            file.open(filename, ios::out | ios::app);
+            file.open(filename, ios::app);
             if (!file.is_open()) {
                 cerr << "File open failed!" << endl;
                 exit(0);
@@ -233,6 +240,19 @@ namespace FishLogger {
                     file, line, this_thread::get_id(), 
                     content
                 ); 
+
+
+
+
+
+
+
+
+
+
+
+
+
             } else {
                 log = format(
                     "[{}] [verbose] [{}:{}, tid: {}] : {}", 
