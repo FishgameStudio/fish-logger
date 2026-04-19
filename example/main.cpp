@@ -9,17 +9,10 @@
 using namespace std;
 using namespace FishLogger;
 
-static string get_current_dir() {
-    try {
-        return filesystem::canonical("/proc/self/exe").parent_path().string();
-    } catch (...) {
-        return filesystem::current_path().string();
-    }
-}
 
 int main(int argc, char* argv[]) {
     // Create logger object.
-    g_logger = make_unique<Logger>(get_current_dir() + "a.log");
+    g_logger = make_unique<Logger>("a.log");
     // Option: output log to the console.
     Logger::output_to_console = true;
     // Option: Filter logs below verbose.

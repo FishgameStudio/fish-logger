@@ -1,27 +1,9 @@
-[2026-04-19 11:45:40] [info] [example/main.cpp:25, tid: 2084] : info test
-[2026-04-19 11:45:40] [verbose] [example/main.cpp:26, tid: 2084] : verbose test
-[2026-04-19 11:45:40] [error] [example/main.cpp:27, tid: 2084] : error test
-[2026-04-19 11:45:40] [warning] [example/main.cpp:28, tid: 2084] : warning test
-[2026-04-19 11:45:40] [debug] [example/main.cpp:29, tid: 2084] : debug test
-[2026-04-19 11:45:40] [fatal error] [example/main.cpp:30, tid: 2084] : fatal test
-[2026-04-19 11:45:40] [info] [example/main.cpp:32, tid: 2084] : hello, world!
-[2026-04-19 11:45:40] [verbose] [example/main.cpp:33, tid: 2084] : February has 28 days
-[2026-04-19 11:45:40] [error] [example/main.cpp:34, tid: 2084] : FishLogger is wonderful!
-[2026-04-19 11:45:46] [info] [example/main.cpp:25, tid: 15872] : info test
-[2026-04-19 11:45:46] [verbose] [example/main.cpp:26, tid: 15872] : verbose test
-[2026-04-19 11:45:46] [error] [example/main.cpp:27, tid: 15872] : error test
-[2026-04-19 11:45:46] [warning] [example/main.cpp:28, tid: 15872] : warning test
-[2026-04-19 11:45:46] [debug] [example/main.cpp:29, tid: 15872] : debug test
-[2026-04-19 11:45:46] [fatal error] [example/main.cpp:30, tid: 15872] : fatal test
-[2026-04-19 11:45:46] [info] [example/main.cpp:32, tid: 15872] : hello, world!
-[2026-04-19 11:45:46] [verbose] [example/main.cpp:33, tid: 15872] : February has 28 days
-[2026-04-19 11:45:46] [error] [example/main.cpp:34, tid: 15872] : FishLogger is wonderful!
-[2026-04-19 11:47:03] [info] [example/main.cpp:25, tid: 1172] : info test
-[2026-04-19 11:47:03] [verbose] [example/main.cpp:26, tid: 1172] : verbose test
-[2026-04-19 11:47:03] [error] [example/main.cpp:27, tid: 1172] : error test
-[2026-04-19 11:47:03] [warning] [example/main.cpp:28, tid: 1172] : warning test
-[2026-04-19 11:47:03] [debug] [example/main.cpp:29, tid: 1172] : debug test
-[2026-04-19 11:47:03] [fatal error] [example/main.cpp:30, tid: 1172] : fatal test
-[2026-04-19 11:47:03] [info] [example/main.cpp:32, tid: 1172] : hello, world!
-[2026-04-19 11:47:03] [verbose] [example/main.cpp:33, tid: 1172] : February has 28 days
-[2026-04-19 11:47:03] [error] [example/main.cpp:34, tid: 1172] : FishLogger is wonderful!
+[2026-04-19 12:23:07] [info] [example/main.cpp:28, tid: 20216] : info test
+[2026-04-19 12:23:07] [verbose] [example/main.cpp:29, tid: 20216] : verbose test
+[2026-04-19 12:23:07] [error] [example/main.cpp:30, tid: 20216] : error test
+[2026-04-19 12:23:07] [warning] [example/main.cpp:31, tid: 20216] : warning test
+[2026-04-19 12:23:07] [debug] [example/main.cpp:32, tid: 20216] : debug test
+[2026-04-19 12:23:07] [fatal error] [example/main.cpp:33, tid: 20216] : fatal test
+[2026-04-19 12:23:07] [info] [example/main.cpp:35, tid: 20216] : hello, world!
+[2026-04-19 12:23:07] [verbose] [example/main.cpp:36, tid: 20216] : February has 28 days
+[2026-04-19 12:23:07] [error] [example/main.cpp:37, tid: 20216] : FishLogger is wonderful!
