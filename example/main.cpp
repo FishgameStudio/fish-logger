@@ -9,7 +9,7 @@ using namespace FishLogger;
 
 int main(int argc, char* argv[]) {
     // Create logger object.
-    g_logger = make_unique<Logger>("a.log");;
+    g_logger = make_unique<Logger>("a.log");
     // Option: output log to the console.
     Logger::output_to_console = true;
     // Option: Filter logs below verbose.
