@@ -1,4 +1,4 @@
-# Compilation items
+# Compilation items(except *.exe)
 *.o
 *.obj
 *.out
@@ -8,7 +8,6 @@
 *.so.*
 *.dll
 *.dylib
-*.exe
 *.pdb
 *.ilk
 *.exp
