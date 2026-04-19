@@ -49,7 +49,6 @@ lib/
 # Temporary file
 *~
 .DS_Store
-*.log
 *.tmp
 *.swp
 *.swo
