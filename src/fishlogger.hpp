@@ -135,7 +135,7 @@ namespace FishLogger {
                     file_stem + "_" + getCurrentTimeCompactly()
                     + file_ext; // Generate file name using current time.
                 if (fileExists(new_name)) {
-                    /**
+                    /*
                      * It should not write text to an existed file. 
                      * Keep trying until find a nonexist file.
                      */
