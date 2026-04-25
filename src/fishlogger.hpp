@@ -1,6 +1,6 @@
 /*
  * The main header of FishLogger project.
- * Version: v0.2
+ * Version: v1.0
  * License: Apache License 2.0
  * Copyright by:
  *     Fishgame Studio 2026
@@ -347,14 +347,14 @@ namespace FishLogger {
             string content = format(runtime(msg), std::forward<Args>(args)...);
             if (output_to_console) {
                 log = format(
-                    "[{}] {}[fatal error]{} [{}:{}, tid: {}] : {}", 
+                    "[{}] {}[fatal]{} [{}:{}, tid: {}] : {}", 
                     time, ANSI_BOLD_RED, ANSI_DEFAULT, 
                     file, line, this_thread::get_id(), 
                     content
                 ); 
             } else {
                 log = format(
-                    "[{}] [fatal error] [{}:{}, tid: {}] : {}", 
+                    "[{}] [fatal] [{}:{}, tid: {}] : {}", 
                     time, file, line, this_thread::get_id(), 
                     content
                 );
