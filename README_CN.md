@@ -3,7 +3,7 @@
 # FishLogger
 >一款**轻量**且**高效**的异步日志库，~~，干翻spdlog。~~
 
-![Version](https://img.shields.io/badge/version-0.2-5a6b7e)  
+![Version](https://img.shields.io/badge/version-1.0-5a6b7e)  
 [![License](https://img.shields.io/badge/license-Apache--2.0-4a90d9)](LICENSE)
 
 [![C/C++](https://img.shields.io/badge/C%2FC%2B%2B-26-00599C?logo=c%2B%2B&logoColor=white)](https://isocpp.org)
@@ -81,7 +81,7 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 ```
-*提示：在Windows平台下，如果在编译或使用时遇到困难，可以直接下载build文件。此项目未在.gitignore里添加build的相关忽略。链接：[test.exe](build/test.exe)*
+
 
 ## 🔧 核心配置
 - 日志级别控制：设置最低日志级别，过滤无关日志

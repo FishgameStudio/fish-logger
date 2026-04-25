@@ -3,7 +3,7 @@
 # FishLogger
 > A **lightweight** and **efficient** asynchronous logging library~~, outperform spdlog.~~
 
-![Version](https://img.shields.io/badge/version-0.2-5a6b7e)  
+![Version](https://img.shields.io/badge/version-1.0-5a6b7e)  
 [![License](https://img.shields.io/badge/license-Apache--2.0-4a90d9)](LICENSE)
 
 [![C/C++](https://img.shields.io/badge/C%2FC%2B%2B-26-00599C?logo=c%2B%2B&logoColor=white)](https://isocpp.org)
@@ -80,8 +80,6 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 ```
-
-*Tip: On Windows, if you encounter difficulties during compilation or usage, you can directly download the build files. This project does not include build-related entries in .gitignore. Link: [test.exe](build/test.exe)*
 
 
 
