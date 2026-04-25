@@ -3,7 +3,7 @@
 [2026-04-19 12:23:07] [error] [example/main.cpp:30, tid: 20216] : error test
 [2026-04-19 12:23:07] [warning] [example/main.cpp:31, tid: 20216] : warning test
 [2026-04-19 12:23:07] [debug] [example/main.cpp:32, tid: 20216] : debug test
-[2026-04-19 12:23:07] [fatal error] [example/main.cpp:33, tid: 20216] : fatal test
+[2026-04-19 12:23:07] [fatal] [example/main.cpp:33, tid: 20216] : fatal test
 [2026-04-19 12:23:07] [info] [example/main.cpp:35, tid: 20216] : hello, world!
 [2026-04-19 12:23:07] [verbose] [example/main.cpp:36, tid: 20216] : February has 28 days
 [2026-04-19 12:23:07] [error] [example/main.cpp:37, tid: 20216] : FishLogger is wonderful!
